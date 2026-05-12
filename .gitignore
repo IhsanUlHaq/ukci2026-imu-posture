@@ -1,0 +1,43 @@
+# Data — not yet publicly available
+data/
+
+# Generated outputs
+results/
+report/
+outputs/
+*.log
+*.tmp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+venv/
+env/
+.env
+
+# ML model weights (downloaded automatically by ultralytics)
+*.pt
+*.pth
+*.onnx
+
+# Media files
+*.mp4
+*.MOV
+*.avi
+*.mkv
+
+# LaTeX build artefacts
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.synctex.gz
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+.claude/
