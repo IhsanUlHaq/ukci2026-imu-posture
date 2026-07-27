@@ -1,0 +1,17 @@
+phase_label,test,comparison,statistic,p_value,effect_size,effect_type,significant,p_adjusted
+squat_noload,Kruskal-Wallis,T1 vs T6 vs T9,2.0,0.36788,,eta_squared,False,
+squat_noload,Wilcoxon signed-rank,T9 vs T1,0.0,1.0,-1.0,rank_biserial_r,False,1.0
+squat_noload,Wilcoxon signed-rank,T9 vs T6,0.0,1.0,-1.0,rank_biserial_r,False,1.0
+squat_noload,Wilcoxon signed-rank,T1 vs T6,0.0,1.0,1.0,rank_biserial_r,False,1.0
+bend_noload,Kruskal-Wallis,T1 vs T6 vs T9,2.0,0.36788,,eta_squared,False,
+bend_noload,Wilcoxon signed-rank,T9 vs T1,0.0,1.0,-1.0,rank_biserial_r,False,1.0
+bend_noload,Wilcoxon signed-rank,T9 vs T6,0.0,1.0,-1.0,rank_biserial_r,False,1.0
+bend_noload,Wilcoxon signed-rank,T1 vs T6,0.0,1.0,1.0,rank_biserial_r,False,1.0
+squat_loaded,Kruskal-Wallis,T1 vs T6 vs T9,2.0,0.36788,,eta_squared,False,
+squat_loaded,Wilcoxon signed-rank,T9 vs T1,0.0,1.0,-1.0,rank_biserial_r,False,1.0
+squat_loaded,Wilcoxon signed-rank,T9 vs T6,0.0,1.0,-1.0,rank_biserial_r,False,1.0
+squat_loaded,Wilcoxon signed-rank,T1 vs T6,0.0,1.0,1.0,rank_biserial_r,False,1.0
+bend_loaded,Kruskal-Wallis,T1 vs T6 vs T9,2.0,0.36788,,eta_squared,False,
+bend_loaded,Wilcoxon signed-rank,T9 vs T1,0.0,1.0,-1.0,rank_biserial_r,False,1.0
+bend_loaded,Wilcoxon signed-rank,T9 vs T6,0.0,1.0,-1.0,rank_biserial_r,False,1.0
+bend_loaded,Wilcoxon signed-rank,T1 vs T6,0.0,1.0,1.0,rank_biserial_r,False,1.0

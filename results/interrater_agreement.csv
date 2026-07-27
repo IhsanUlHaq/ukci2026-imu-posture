@@ -1,0 +1,2 @@
+n_pairs,pearson_r,p_value,rmse_deg,mae_deg,bias_deg,sd_diff,loa_lower,loa_upper,icc_2_1,icc_ci_lo,icc_ci_hi,icc_p
+100215,0.9645,0.0,8.87,5.91,-2.987,8.352,-19.357,13.382,0.9455,0.94,0.95,0.0

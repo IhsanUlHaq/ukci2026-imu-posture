@@ -1,8 +1,8 @@
-# Data — not yet publicly available
+# Data — not yet publicly available (raw participant IMU/video)
 data/
 
-# Generated outputs
-results/
+# Generated outputs (aggregated results/*.csv ARE tracked; raw run dirs are not)
+results/runs/
 report/
 outputs/
 *.log

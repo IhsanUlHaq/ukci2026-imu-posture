@@ -66,6 +66,7 @@ from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.svm import SVC
 
 from . import config
+from .enhanced_features import NEW_FEATURE_COLS
 
 logger = logging.getLogger(__name__)
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -157,7 +158,8 @@ def prepare_dataset(df: pd.DataFrame) -> Tuple[np.ndarray, pd.Series, np.ndarray
     phase_labels — raw phase_label column (source for all task targets)
     groups  — integer participant IDs for LeaveOneGroupOut
     """
-    avail = [c for c in FEATURE_COLS if c in df.columns]
+    avail  = [c for c in FEATURE_COLS if c in df.columns]
+    avail += [c for c in NEW_FEATURE_COLS if c in df.columns and c not in avail]
     X     = df[avail].values.astype(float)
 
     le = LabelEncoder()
@@ -333,7 +335,8 @@ def run_all_classifications(
     if output_dir is None:
         output_dir = config.BASE_RESULTS_ROOT
 
-    avail_features = [c for c in FEATURE_COLS if c in df.columns]
+    avail_features  = [c for c in FEATURE_COLS if c in df.columns]
+    avail_features += [c for c in NEW_FEATURE_COLS if c in df.columns and c not in avail_features]
     X, phase_labels, groups = prepare_dataset(df)
 
     all_fold_rows: List[Dict] = []

@@ -1,0 +1,7 @@
+feature_set,n_features,classifier,mean_accuracy,std_accuracy,wilcoxon_W,wilcoxon_p,effect_size_r
+18-feature,18,hierarchical,0.784,0.1253,,,
+18-feature,18,lr_flat,0.7877,0.1092,,,
+18-feature,18,knn_flat,0.7787,0.1188,,,
+25-feature,25,hierarchical,0.8199,0.1271,14.5,0.0535,0.4083
+25-feature,25,lr_flat,0.8331,0.1154,15.0,0.0593,0.4
+25-feature,25,knn_flat,0.8368,0.1145,8.0,0.0148,0.5167

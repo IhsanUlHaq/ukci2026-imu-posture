@@ -1,0 +1,9 @@
+classifier,hier_mean,clf_mean,delta_pp,wilcoxon_W,p_value,sig
+MLP,0.8141,0.8273,-1.32,26.0,0.5325,False
+lightgbm,0.8141,0.8181,-0.39,27.0,0.5898,False
+xgboost,0.8141,0.8104,0.37,18.0,0.5637,False
+SVM_RBF,0.8141,0.7995,1.46,36.5,0.5282,False
+LogisticRegression,0.8141,0.7877,2.64,25.0,0.0835,False
+kNN,0.8141,0.7787,3.54,22.0,0.0993,False
+GradientBoosting,0.8141,0.7736,4.05,15.0,0.0319,True
+RandomForest,0.8141,0.7711,4.31,17.5,0.0151,True

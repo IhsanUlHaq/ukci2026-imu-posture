@@ -65,8 +65,8 @@ PHASE_COLOURS = {
 LABEL_MAP = {
     "squat_noload":  "Squat\n(unloaded)",
     "squat_loaded":  "Squat\n(loaded)",
-    "bend_noload":   "Stoop\n(unloaded)",
-    "bend_loaded":   "Stoop\n(loaded)",
+    "bend_noload":   "Bend\n(unloaded)",
+    "bend_loaded":   "Bend\n(loaded)",
 }
 
 
@@ -98,9 +98,9 @@ def plot_placement_comparison(results_dir: str, out_dir: str) -> None:
 
     fig, axes = plt.subplots(1, 2, figsize=(9, 4), sharey=False)
 
-    for ax_idx, (metric, ylabel, ylim) in enumerate([
-        ("rmse_mean",        "RMSE (°)",       (0, 28)),
-        ("correlation_mean", "Pearson $r$",     (0, 1)),
+    for ax_idx, (metric, ylabel) in enumerate([
+        ("rmse_mean",        "RMSE (°)"),
+        ("correlation_mean", "Pearson $r$"),
     ]):
         ax = axes[ax_idx]
         n_phases    = len(phase_order)
@@ -108,6 +108,7 @@ def plot_placement_comparison(results_dir: str, out_dir: str) -> None:
         bar_w = 0.22
         x = np.arange(n_phases)
 
+        all_tops = []
         for i, placement in enumerate(placements):
             sub = df[df["placement"] == placement]
             vals = []
@@ -121,6 +122,9 @@ def plot_placement_comparison(results_dir: str, out_dir: str) -> None:
                     std_col = metric.replace("_mean", "_std")
                     errs.append(float(row[std_col].values[0]) if std_col in row.columns else 0)
 
+            if metric == "correlation_mean":
+                errs = [min(e, max(0.0, 1.0 - v)) for v, e in zip(vals, errs)]
+            all_tops.extend([v + e for v, e in zip(vals, errs)])
             offset = (i - 1) * bar_w
             bars = ax.bar(x + offset, vals, bar_w,
                           color=PLACEMENT_COLOURS[placement],
@@ -128,21 +132,21 @@ def plot_placement_comparison(results_dir: str, out_dir: str) -> None:
                           yerr=errs, error_kw={"capsize": 3, "elinewidth": 0.8},
                           edgecolor="white", linewidth=0.4, zorder=3)
 
+        # Set ylim with 15% headroom above the tallest whisker cap
+        y_top = max(all_tops) * 1.15 if all_tops else 1.0
+        if metric == "correlation_mean":
+            y_top = 1.0
+        ax.set_ylim(0, y_top)
+
         ax.set_xticks(x)
         ax.set_xticklabels(phase_labels, fontsize=8)
         ax.set_ylabel(ylabel, fontsize=9)
-        ax.set_ylim(ylim)
         ax.yaxis.grid(True, linestyle="--", alpha=0.4, zorder=0)
         ax.set_axisbelow(True)
         ax.spines[["top", "right"]].set_visible(False)
         ax.tick_params(labelsize=8)
         ax.legend(fontsize=8, title="Placement", title_fontsize=8)
-        ax.set_title(
-            "RMSE by Phase and Placement" if ax_idx == 0 else "Correlation by Phase and Placement",
-            fontsize=9, pad=5
-        )
 
-    plt.suptitle("IMU Placement Comparison — Thoracic Euler AngleX", fontsize=10, y=1.01)
     plt.tight_layout()
     _savefig(fig, out_dir, "placement_comparison")
 
@@ -186,7 +190,7 @@ def plot_bland_altman_t9(results_dir: str, data_root: str, out_dir: str) -> None
     phase_label_col = df["phase_label"] if "phase_label" in df.columns else pd.Series(["unknown"] * len(df))
     for phase, group in df.assign(diff=diff_vals, mean_a=mean_angle).groupby("phase_label"):
         ax.scatter(group["mean_a"], group["diff"],
-                   s=12, alpha=0.55, color=PHASE_COLOURS.get(phase, "grey"),
+                   s=22, alpha=0.20, color=PHASE_COLOURS.get(phase, "grey"),
                    label=LABEL_MAP.get(phase, phase), edgecolors="none", rasterized=True)
 
     ax.axhline(bias,   color=WONG["vermil"], lw=1.6, linestyle="-",
@@ -372,102 +376,98 @@ def plot_confusion_matrix(results_dir: str, out_dir: str) -> None:
     _savefig(fig, out_dir, "confusion_matrix_hierarchical")
 
 
+def plot_confusion_matrix_knn(results_dir: str, out_dir: str,
+                               classifier: str = "kNN") -> None:
+    """4-class confusion matrix for the actual best-performing classifier
+    (kNN, on the corrected 25-feature flat-baseline set) — reads from
+    results/25feat_flat_baselines/ml_confusion_matrices.csv, produced by the
+    fixed src/ml_classifier.py (FEATURE_COLS + NEW_FEATURE_COLS)."""
+    path = os.path.join(results_dir, "25feat_flat_baselines", "ml_confusion_matrices.csv")
+    if not os.path.exists(path):
+        print(f"  Skipping confusion_matrix_{classifier.lower()}: {path} not found")
+        return
+
+    df = pd.read_csv(path)
+    df = df[(df["task"] == "phase_class") & (df["classifier"] == classifier)]
+    if df.empty:
+        print(f"  Skipping confusion_matrix_{classifier.lower()}: no rows for "
+              f"task=phase_class, classifier={classifier}")
+        return
+
+    true_classes = sorted(df["true_class"].unique())
+    matrix = df.pivot(
+        index="true_class", columns="predicted_class", values="normalised_freq"
+    ).reindex(index=true_classes, columns=true_classes).fillna(0)
+
+    nice_labels = [LABEL_MAP.get(c, c.replace("_", "\n")) for c in true_classes]
+
+    fig, ax = plt.subplots(figsize=(4.4, 3.8))
+    im = ax.imshow(matrix.values, cmap="Blues", vmin=0, vmax=1)
+    plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04).ax.tick_params(labelsize=7)
+
+    ax.set_xticks(range(len(true_classes)))
+    ax.set_yticks(range(len(true_classes)))
+    ax.set_xticklabels(nice_labels, fontsize=8)
+    ax.set_yticklabels(nice_labels, fontsize=8)
+    ax.set_xlabel("Predicted", fontsize=9)
+    ax.set_ylabel("True", fontsize=9)
+    ax.set_title(f"Confusion Matrix — {classifier}\n(4-class, normalised by true class)",
+                 fontsize=9, pad=5)
+
+    for i in range(len(true_classes)):
+        for j in range(len(true_classes)):
+            val = matrix.values[i, j]
+            ax.text(j, i, f"{val:.2f}", ha="center", va="center",
+                    fontsize=9, color="white" if val > 0.55 else "black",
+                    fontweight="bold" if i == j else "normal")
+
+    plt.tight_layout()
+    _savefig(fig, out_dir, f"confusion_matrix_{classifier.lower()}")
+
+
 # ── Figure 5: Feature importance + SHAP ──────────────────────────────────────
 
 def plot_feature_importance_shap(results_dir: str, out_dir: str) -> None:
-    imp_path  = os.path.join(results_dir, "ml_feature_importance.csv")
     shap_path = os.path.join(results_dir, "shap_values.csv")
-
-    if not os.path.exists(imp_path):
-        print("  Skipping feature_importance: ml_feature_importance.csv not found")
+    if not os.path.exists(shap_path):
+        print("  Skipping feature_importance_shap: shap_values.csv not found")
         return
 
-    imp_df = pd.read_csv(imp_path)
-
-    # Feature label mapping
-    def _lbl(f):
-        # Labels must match the feature names in shap_values.csv exactly
-        m = {
-            "peak_angle_deg":           "Peak angle (°)",
-            "mean_angle_deg":           "Mean angle (°)",
-            "onset_angle_deg":          "Onset angle (°)",
-            "offset_angle_deg":         "Offset angle (°)",
-            "duration_sec":             "Duration (s)",
-            "time_to_peak_sec":         "Time to peak (s)",
-            "time_from_peak_sec":       "Time from peak (s)",
-            "symmetry_ratio":           "Symmetry ratio",
-            "peak_angular_vel_deg_s":   "Peak angular vel. (°/s)",
-            "mean_angular_vel_deg_s":   "Mean angular vel. (°/s)",
-            "flexion_velocity_deg_s":   "Flexion velocity (°/s)",
-            "extension_velocity_deg_s": "Extension velocity (°/s)",
-            "prop_above_30":            "Prop. > 30°",
-            "prop_above_45":            "Prop. > 45°",
-            "prop_above_60":            "Prop. > 60°",
-            "time_above_30_sec":        "Time > 30° (s)",
-            "time_above_60_sec":        "Time > 60° (s)",
-            "angle_time_integral":      "Angle–time integral (°·s)",
-            "velocity_asymmetry_ratio": "Velocity asymmetry*",
-            "angle_skewness":           "Angle skewness*",
-            "angle_kurtosis":           "Angle kurtosis*",
-            "mean_jerk_deg_s3":         "Mean jerk (°/s³)*",
-            "peak_jerk_deg_s3":         "Peak jerk (°/s³)*",
-            "rms_velocity_deg_s":       "RMS velocity (°/s)*",
-            "hold_duration_ratio":      "Hold duration ratio*",
-        }
-        return m.get(f, f.replace("_", " ").title())
+    shap_df = pd.read_csv(shap_path)
+    if "feature" not in shap_df.columns:
+        print("  Skipping feature_importance_shap: 'feature' column missing")
+        return
+    shap_df = shap_df.set_index("feature")
 
     tasks   = ["task_type", "load_condition", "phase_class"]
-    t_lbl   = {"task_type": "Squat/Bend", "load_condition": "Load", "phase_class": "4-Class"}
+    t_lbl   = {"task_type": "Bend/Stoop", "load_condition": "Load Condition", "phase_class": "4-Class Phase"}
     colours = [WONG["green"], WONG["orange"], WONG["skyblue"]]
-    n_cols  = len(tasks)
 
-    # Try to also load SHAP values
-    shap_df = pd.read_csv(shap_path) if os.path.exists(shap_path) else None
-
-    fig, axes = plt.subplots(1, n_cols, figsize=(11, 4.5), sharey=False)
+    fig, axes = plt.subplots(1, len(tasks), figsize=(11, 4.5), sharey=False)
 
     for col, (task, colour) in enumerate(zip(tasks, colours)):
-        ax  = axes[col]
-        sub = imp_df[imp_df["task"] == task]
-        if sub.empty:
+        ax = axes[col]
+        if task not in shap_df.columns:
             ax.set_title(t_lbl[task], fontsize=9)
             continue
-        top10 = sub.nlargest(12, "importance_mean")
-        feat_keys = top10["feature"].tolist()
-        labels    = [_lbl(f) for f in feat_keys]
 
-        # Use SHAP values when available; fall back to RF importance
-        if shap_df is not None and task in shap_df.columns:
-            shap_sub = shap_df.set_index("feature")[task]
-            # Strip trailing * (load-sensitive marker) before SHAP lookup
-            vals = np.array([
-                float(shap_sub.get(lbl.rstrip("*").strip(),
-                      shap_sub.get(f, 0)))
-                for lbl, f in zip(labels, feat_keys)
-            ])
-            x_label = "Mean |SHAP value|"
-        else:
-            vals    = top10["importance_mean"].values
-            x_label = "Mean |SHAP value|"
-
-        errs = np.zeros(len(vals))
+        series = shap_df[task].dropna().abs().sort_values(ascending=False).head(12)
+        labels = series.index.tolist()
+        vals   = series.values
 
         y = np.arange(len(labels))
-        ax.barh(y, vals, xerr=errs, color=colour, alpha=0.85,
-                error_kw={"capsize": 2, "elinewidth": 0.8},
+        ax.barh(y, vals, color=colour, alpha=0.85,
                 edgecolor="white", linewidth=0.3)
 
         ax.set_yticks(y)
         ax.set_yticklabels(labels, fontsize=7)
         ax.invert_yaxis()
-        ax.set_xlabel(x_label, fontsize=8)
-        ax.set_title(t_lbl[task], fontsize=9, pad=5)
+        ax.set_xlabel("Mean |SHAP value|", fontsize=8)
         ax.spines[["top", "right"]].set_visible(False)
         ax.tick_params(axis="x", labelsize=7)
         ax.xaxis.grid(True, linestyle="--", alpha=0.4)
         ax.set_axisbelow(True)
 
-    plt.suptitle("Feature Importance (Mean |SHAP value|, * = new features)", fontsize=10, y=1.01)
     plt.tight_layout()
     _savefig(fig, out_dir, "feature_importance_shap")
 
