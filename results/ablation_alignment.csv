@@ -1,8 +1,0 @@
-variant,variant_label,phase_label,rmse_mean,rmse_std,corr_mean,n_available
-linear_scaled,Linear + Scaled,squat_noload,11.77,1.208,0.902,3
-linear_scaled,Linear + Scaled,bend_noload,8.921,1.381,0.965,3
-linear_scaled,Linear + Scaled,squat_loaded,10.426,3.081,0.8939,3
-linear_scaled,Linear + Scaled,bend_loaded,17.779,4.125,0.9475,3
-linear_noscale,"Linear, No Scale",all,,,,0
-cubic_scaled,Cubic + Scaled,all,,,,0
-cubic_noscale,"Cubic, No Scale",all,,,,0

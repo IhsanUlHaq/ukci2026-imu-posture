@@ -42,10 +42,10 @@ def _load_all_fold_results(results_dir: str, flat_baseline_dir: str | None = Non
     """Load all per-fold CSV files and return a unified long DataFrame.
 
     `flat_baseline_dir` lets the flat-baseline per-fold file (LR/SVM/kNN/RF/GB)
-    be sourced from a different directory than the boosted/MLP results — used to
-    point at the corrected 25-feature flat-baseline rerun
-    (results/25feat_flat_baselines/) without disturbing the original 18-feature
-    files still in `results_dir`.
+    be sourced from a different directory than the boosted/MLP results, useful
+    if you rerun `ml_classifier.py` into a separate output directory rather
+    than overwriting the checked-in `results/ml_results_per_fold.csv` in
+    `results_dir`.
     """
     rows: List[pd.DataFrame] = []
     flat_dir = flat_baseline_dir or results_dir
@@ -77,12 +77,18 @@ def _load_all_fold_results(results_dir: str, flat_baseline_dir: str | None = Non
         rows.append(h[["classifier", "task", "fold", "subject", "n_test",
                         "accuracy", "precision", "recall", "f1", "auc_roc"]])
 
-    # IMU-only
+    # IMU-only: always prefix the classifier name. imu_only_results.csv has its
+    # own per-classifier "classifier" column (e.g. "kNN", "SVM_RBF") that would
+    # otherwise collide with the identically-named video-based classifiers
+    # above once concatenated, silently blending two different feature sources
+    # under one label.
     imu_path = os.path.join(results_dir, "imu_only_results.csv")
     if os.path.exists(imu_path):
         imu = pd.read_csv(imu_path)
         if "classifier" not in imu.columns:
             imu["classifier"] = "IMU-only"
+        else:
+            imu["classifier"] = "IMU-only_" + imu["classifier"].astype(str)
         rows.append(imu)
 
     if not rows:
@@ -111,7 +117,7 @@ def run_wilcoxon(all_df: pd.DataFrame, task: str = "phase_class",
 
     `reference` should be the actual best-performing, currently-reported
     classifier for this task (e.g. "kNN" for the 4-class task after the
-    25-feature flat-baseline fix) — not a classifier absent from the paper.
+    25-feature flat-baseline fix), not a classifier absent from the paper.
     """
     df4 = all_df[all_df["task"] == task].copy()
     ref = df4[df4["classifier"] == reference].sort_values("fold")

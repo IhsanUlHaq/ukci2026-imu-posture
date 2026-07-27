@@ -30,20 +30,30 @@ src/
   ml_classifier.py                 # Flat-baseline classifiers (LR/SVM/kNN/RF/GB), LOSO CV
   mlp_classifier.py                # MLP classifier (LOSO CV)
   xgboost_classifier.py            # Optuna-tuned XGBoost/LightGBM (LOSO CV)
-  hierarchical_classifier.py       # Two-stage hierarchical classifier (Optuna HPO); superseded, kept for provenance
   imu_only_classifier.py           # IMU-only deployment pipeline
   dl_baseline.py                   # 1D-CNN baseline (PyTorch, LOSO CV)
   compare_models.py                # Cross-classifier Wilcoxon signed-rank comparison
   ablation_features.py             # 18- vs 25-feature ablation (Wilcoxon + effect size)
   shap_analysis.py                 # SHAP feature importance
-  statistical_tests.py             # Kruskal-Wallis, Wilcoxon, effect sizes, bootstrap CIs
+  statistical_tests.py             # Wilcoxon/Kruskal-Wallis helpers, effect sizes (used by
+                                    # compare_models.py / ablation_features.py)
   subject_placement_consistency.py # Per-subject T9 superiority heatmap
-  paper_figures.py                 # All publication figures
+  paper_figures.py                 # All publication figures, including the kNN confusion matrix
 results/                           # Aggregated/derived CSVs (features, per-fold results,
                                     # confusion matrices, statistical tests). No raw
                                     # participant data; see Data Availability below.
+figures/                           # The 4 paper figures plus the kNN confusion matrix
+                                    # (PDF + PNG), regenerable via paper_figures.py
 requirements.txt
 ```
+
+Note: an earlier two-stage "hierarchical" classifier from an earlier iteration
+of this project has been removed from this repository. It does not appear
+anywhere in the published paper; keeping its code and result files around
+was actively confusing (a stray significance test once compared other
+classifiers against it by mistake, since fixed, see `compare_models.py`'s
+history). Every script and result file in this repository corresponds to a
+number, table, or figure that actually appears in the paper.
 
 ## Setup
 
@@ -59,16 +69,17 @@ Edit `src/config.py` to point `DATA_ROOT` at your local data directory before ru
 
 ```bash
 # Flat baselines (LR/SVM/kNN/RF/GB) on the full 25-feature descriptor
-python -m src.ml_classifier --features results/biomech_features_enhanced_detailed.csv \
-    --output results/25feat_flat_baselines
+python -m src.ml_classifier --features results/biomech_features_enhanced_detailed.csv
 
 # Cross-classifier significance test against the best classifier (kNN)
-python -m src.compare_models --results results \
-    --flat-baseline-dir results/25feat_flat_baselines --reference kNN
+python -m src.compare_models --results results --reference kNN
 
 # 18- vs 25-feature ablation (effect sizes included)
 python -m src.ablation_features
 ```
+
+Each command writes back into `results/`, reproducing the checked-in CSVs of
+the same name.
 
 All classifiers use `random_state=42` throughout; see each script's `_build_classifiers()` / Optuna search space for exact hyperparameters (also summarised in the paper's Table 4 caption).
 

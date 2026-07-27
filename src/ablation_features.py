@@ -129,7 +129,7 @@ def _knn_loso(df: pd.DataFrame, features: List[str]) -> List[float]:
     """Flat kNN (k=5) on 4-class label with LOSO. Returns per-fold accuracy list.
 
     Matches the kNN definition in ml_classifier.py's _build_classifiers()
-    (KNeighborsClassifier(n_neighbors=5)) — kNN is the actual best-performing
+    (KNeighborsClassifier(n_neighbors=5)); kNN is the actual best-performing
     classifier on the 4-class task after the 25-feature flat-baseline fix, so
     the feature ablation is reported against it, not the deprecated
     Hierarchical cascade.

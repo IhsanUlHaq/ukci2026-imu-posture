@@ -379,10 +379,10 @@ def plot_confusion_matrix(results_dir: str, out_dir: str) -> None:
 def plot_confusion_matrix_knn(results_dir: str, out_dir: str,
                                classifier: str = "kNN") -> None:
     """4-class confusion matrix for the actual best-performing classifier
-    (kNN, on the corrected 25-feature flat-baseline set) — reads from
-    results/25feat_flat_baselines/ml_confusion_matrices.csv, produced by the
-    fixed src/ml_classifier.py (FEATURE_COLS + NEW_FEATURE_COLS)."""
-    path = os.path.join(results_dir, "25feat_flat_baselines", "ml_confusion_matrices.csv")
+    (kNN, on the corrected 25-feature flat-baseline set); reads from
+    results/ml_confusion_matrices.csv, produced by
+    src/ml_classifier.py (FEATURE_COLS + NEW_FEATURE_COLS)."""
+    path = os.path.join(results_dir, "ml_confusion_matrices.csv")
     if not os.path.exists(path):
         print(f"  Skipping confusion_matrix_{classifier.lower()}: {path} not found")
         return
@@ -411,7 +411,7 @@ def plot_confusion_matrix_knn(results_dir: str, out_dir: str,
     ax.set_yticklabels(nice_labels, fontsize=8)
     ax.set_xlabel("Predicted", fontsize=9)
     ax.set_ylabel("True", fontsize=9)
-    ax.set_title(f"Confusion Matrix — {classifier}\n(4-class, normalised by true class)",
+    ax.set_title(f"Confusion Matrix: {classifier}\n(4-class, normalised by true class)",
                  fontsize=9, pad=5)
 
     for i in range(len(true_classes)):
