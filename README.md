@@ -47,12 +47,7 @@ figures/                           # The 4 paper figures plus the kNN confusion 
 requirements.txt
 ```
 
-Note: an earlier two-stage "hierarchical" classifier from an earlier iteration
-of this project has been removed from this repository. It does not appear
-anywhere in the published paper; keeping its code and result files around
-was actively confusing (a stray significance test once compared other
-classifiers against it by mistake, since fixed, see `compare_models.py`'s
-history). Every script and result file in this repository corresponds to a
+Note: Every script and result file in this repository corresponds to a
 number, table, or figure that actually appears in the paper.
 
 ## Setup
